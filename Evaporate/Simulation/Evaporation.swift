@@ -8,6 +8,14 @@
 import Foundation
 import Observation
 
+/// State of a particle's connection to its neighbors based on escape velocity.
+public enum ConnectedState {
+    case connectedTop
+    case connectedBottom
+    case connectedBoth
+    case disconnected
+}
+
 /// Errors that can occur during simulation initialization.
 public enum SimulationError: Error {
     /// The number of particles must be positive.
@@ -48,7 +56,61 @@ public class Simulation {
     public let dt: Double
     public var positions: [Double]
     public var velocities: [Double]
-    public private(set) var minPairDistance: Double = .infinity // Tracks minimum pairwise distance
+    public private(set) var meanPairSeparation: Double = 0
+    
+    // Update public properties, removing meanSpeed
+    public var maxSpeed: Double {
+        velocities.map { abs($0) }.max() ?? 0.0
+    }
+
+    // Replace totalEnergy with separate methods
+    public func kineticEnergy() -> Double {
+        var ke = 0.0
+        for v in velocities {
+            ke += 0.5 * v * v
+        }
+        return ke
+    }
+
+    public func potentialEnergy() -> Double {
+        var pe = 0.0
+        for i in 0..<numParticles {
+            for j in (i + 1)..<numParticles {
+                let r = abs(positions[i] - positions[j])
+                pe += ljPotential(r: r)
+            }
+        }
+        return pe
+    }
+
+    public func totalEnergy() -> Double {
+        kineticEnergy() + potentialEnergy()
+    }
+    
+    // Add to public methods in Simulation class
+    public func classifyPhases() -> ([Bool], [Bool]) {
+        let evaporationHeight = 1.5 * Double(numParticles)
+        let isVapor = positions.map { $0 >= evaporationHeight }
+        let isLiquid = positions.map { $0 < evaporationHeight }
+        return (isLiquid, isVapor)
+    }
+
+    public func temperatureForPhase(isPhase: [Bool]) -> Double {
+        let phaseVelocities = zip(velocities, isPhase).filter { $0.1 }.map { $0.0 }
+        guard !phaseVelocities.isEmpty else { return 0.0 }
+        let ke = phaseVelocities.reduce(0.0) { $0 + 0.5 * $1 * $1 }
+        return (2.0 * ke) / Double(phaseVelocities.count)
+    }
+
+    public var liquidTemperature: Double {
+        let (isLiquid, _) = classifyPhases()
+        return temperatureForPhase(isPhase: isLiquid)
+    }
+
+    public var vaporTemperature: Double {
+        let (_, isVapor) = classifyPhases()
+        return temperatureForPhase(isPhase: isVapor)
+    }
     
     // MARK: - Initialization
     public init(numParticles: Int, T: Double, dt: Double = 0.01) throws {
@@ -67,7 +129,7 @@ public class Simulation {
         
         self.positions = (0..<numParticles).map { Double($0 + 1) }
         
-        let velocityStdDev = .pi * sqrt(T) / 3 // sqrt(4*pi^2*T/(m*n))
+        let velocityStdDev = .pi * sqrt(T) / 3
         var velocities: [Double] = []
         for _ in 0..<(numParticles / 2) {
             let (v1, v2) = boxMullerTransform(mean: 0.0, stdDev: velocityStdDev)
@@ -101,13 +163,18 @@ public class Simulation {
     internal func totalAcceleration(particleIndex: Int) -> Double {
         var acc = 0.0
         let xi = positions[particleIndex]
-        minPairDistance = .infinity
+        
+        // Add LJ potential with the wall for the bottom particle (i = 0)
+        if particleIndex == 0 {
+            let rWall = xi // Distance from x = 0
+            let fWall = ljForce(r: rWall) // Force is negative, pulling toward x = 0
+            acc += coeffAccel * fWall // Add wall force contribution
+        }
+        
         for j in 0..<numParticles {
             if j == particleIndex { continue }
             let xj = positions[j]
             let r = abs(xi - xj)
-            minPairDistance = min(minPairDistance, r) // Track minimum distance
-            print(minPairDistance)
             let sign = xi > xj ? 1.0 : -1.0
             let accPair = coeffAccel * ljForce(r: r)
             acc += sign * accPair
@@ -118,6 +185,17 @@ public class Simulation {
     
     // MARK: - Public Methods
     public func step() {
+        
+        var totalNeighborSeparation = 0.0
+        var neighborCount = 0.0
+        
+        for i in 0..<numParticles - 1 { // Only up to second-to-last particle for neighbors
+            let r = abs(positions[i + 1] - positions[i])
+            totalNeighborSeparation += r
+            neighborCount += 1.0
+        }
+        meanPairSeparation = totalNeighborSeparation / neighborCount
+        
         var accelerations = positions.map { _ in 0.0 }
         for i in 0..<numParticles {
             accelerations[i] = totalAcceleration(particleIndex: i)
@@ -141,48 +219,58 @@ public class Simulation {
         for i in 0..<numParticles {
             velocities[i] += 0.5 * newAccelerations[i] * dt
         }
+        
+        // Assign connected states after each step
+        _ = assignConnectedStates() // Update states, not stored here but in ViewModel
     }
     
-    public func totalEnergy() -> Double {
-        var kinetic = 0.0
-        var potential = 0.0
-        
-        for v in velocities {
-            kinetic += 0.5 * v * v
-        }
-        
-        for i in 0..<numParticles {
-            for j in (i + 1)..<numParticles {
-                let r = abs(positions[i] - positions[j])
-                potential += ljPotential(r: r)
-            }
-        }
-        
-        return kinetic + potential
+    /// Computes the escape velocity for a given separation with a non-zero baseline.
+    internal func escapeVelocity(r: Double) -> Double {
+        let vMin = sqrt(2.0 * 1.0) // Baseline escape velocity at r = 1, V_min = -1
+        let deltaV = ljPotential(r: r) + 1.0 // Energy difference from minimum
+        return sqrt(2.0 * max(0.0, deltaV)) + vMin // Add baseline to ensure non-zero
     }
     
-    /// Identifies clusters of particles with separations less than a cutoff.
-    /// - Parameter cutoff: Maximum separation for particles to be in the same cluster (default: 1.5).
-    /// - Returns: Array of cluster assignments (index i maps to cluster ID).
-    public func identifyClusters(cutoff: Double = 2) -> [Int] {
-        var clusters = [Int](repeating: -1, count: numParticles)
-        var currentCluster = 0
+    /// Assigns connected states based on relative velocities and direction.
+    public func assignConnectedStates() -> [ConnectedState] {
+        var states = [ConnectedState](repeating: .disconnected, count: numParticles)
         
         for i in 0..<numParticles {
-            if clusters[i] == -1 {
-                clusters[i] = currentCluster
-                for j in (i + 1)..<numParticles {
-                    if abs(positions[i] - positions[j]) < cutoff {
-                        clusters[j] = currentCluster
-                    }
+            let vi = velocities[i]
+            let xi = positions[i]
+            
+            // Check below neighbor (i-1)
+            if i > 0 {
+                let xBelow = positions[i - 1]
+                let rBelow = xi - xBelow // Signed distance
+                let vBelow = velocities[i - 1]
+                let vRel = vi - vBelow // Relative velocity
+                let vEscape = escapeVelocity(r: abs(rBelow))
+                // Disconnect only if moving apart (vRel * rBelow > 0) and speed exceeds escape
+                if vRel * rBelow > 0 && abs(vRel) > vEscape {
+                    states[i] = .disconnected
+                } else if abs(vRel) < vEscape {
+                    states[i] = states[i] == .disconnected ? .connectedBottom : .connectedBoth
                 }
-                currentCluster += 1
+            }
+            
+            // Check above neighbor (i+1)
+            if i < numParticles - 1 {
+                let xAbove = positions[i + 1]
+                let rAbove = xAbove - xi // Signed distance
+                let vAbove = velocities[i + 1]
+                let vRel = vi - vAbove // Relative velocity
+                let vEscape = escapeVelocity(r: abs(rAbove))
+                if vRel * rAbove > 0 && abs(vRel) > vEscape {
+                    states[i] = .disconnected
+                } else if abs(vRel) < vEscape {
+                    states[i] = states[i] == .disconnected ? .connectedTop : .connectedBoth
+                }
             }
         }
         
-        return clusters
+        return states
     }
-    
     public func physicalTime(t: Double) -> Double {
         let epsilonJ = epsilonPhysical * 1.602176634e-19
         let tau = sqrt(mass * sigma * sigma / epsilonJ)
