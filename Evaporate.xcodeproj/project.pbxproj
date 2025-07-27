@@ -6,14 +6,35 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		EE7C6DE52E363534002931C3 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = EE7C6DE42E363534002931C3 /* .gitignore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		EEFECCB02E23E50500060523 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EEFECC812E23C20400060523 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EEFECC882E23C20400060523;
+			remoteInfo = Evaporate;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		EE7C6DE42E363534002931C3 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
 		EEFECC892E23C20400060523 /* Evaporate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Evaporate.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EEFECCAC2E23E50500060523 /* EvaporateTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EvaporateTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		EEFECC8B2E23C20400060523 /* Evaporate */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Evaporate;
+			sourceTree = "<group>";
+		};
+		EEFECCAD2E23E50500060523 /* EvaporateTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = EvaporateTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -26,13 +47,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EEFECCA92E23E50500060523 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		EEFECC802E23C20400060523 = {
 			isa = PBXGroup;
 			children = (
+				EE7C6DE42E363534002931C3 /* .gitignore */,
 				EEFECC8B2E23C20400060523 /* Evaporate */,
+				EEFECCAD2E23E50500060523 /* EvaporateTests */,
 				EEFECC8A2E23C20400060523 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +71,7 @@
 			isa = PBXGroup;
 			children = (
 				EEFECC892E23C20400060523 /* Evaporate.app */,
+				EEFECCAC2E23E50500060523 /* EvaporateTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,6 +101,29 @@
 			productReference = EEFECC892E23C20400060523 /* Evaporate.app */;
 			productType = "com.apple.product-type.application";
 		};
+		EEFECCAB2E23E50500060523 /* EvaporateTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EEFECCB22E23E50500060523 /* Build configuration list for PBXNativeTarget "EvaporateTests" */;
+			buildPhases = (
+				EEFECCA82E23E50500060523 /* Sources */,
+				EEFECCA92E23E50500060523 /* Frameworks */,
+				EEFECCAA2E23E50500060523 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EEFECCB12E23E50500060523 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				EEFECCAD2E23E50500060523 /* EvaporateTests */,
+			);
+			name = EvaporateTests;
+			packageProductDependencies = (
+			);
+			productName = EvaporateTests;
+			productReference = EEFECCAC2E23E50500060523 /* EvaporateTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -82,6 +136,10 @@
 				TargetAttributes = {
 					EEFECC882E23C20400060523 = {
 						CreatedOnToolsVersion = 16.4;
+					};
+					EEFECCAB2E23E50500060523 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = EEFECC882E23C20400060523;
 					};
 				};
 			};
@@ -100,12 +158,21 @@
 			projectRoot = "";
 			targets = (
 				EEFECC882E23C20400060523 /* Evaporate */,
+				EEFECCAB2E23E50500060523 /* EvaporateTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		EEFECC872E23C20400060523 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE7C6DE52E363534002931C3 /* .gitignore in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EEFECCAA2E23E50500060523 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +189,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EEFECCA82E23E50500060523 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		EEFECCB12E23E50500060523 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EEFECC882E23C20400060523 /* Evaporate */;
+			targetProxy = EEFECCB02E23E50500060523 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		EEFECC932E23C20600060523 /* Debug */ = {
@@ -319,6 +401,52 @@
 			};
 			name = Release;
 		};
+		EEFECCB32E23E50500060523 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = Q4783BNZ95;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MACOSX_DEPLOYMENT_TARGET = 15.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.keith27staines.EvaporateTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Evaporate.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Evaporate";
+				XROS_DEPLOYMENT_TARGET = 2.5;
+			};
+			name = Debug;
+		};
+		EEFECCB42E23E50500060523 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = Q4783BNZ95;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MACOSX_DEPLOYMENT_TARGET = 15.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.keith27staines.EvaporateTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Evaporate.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Evaporate";
+				XROS_DEPLOYMENT_TARGET = 2.5;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -336,6 +464,15 @@
 			buildConfigurations = (
 				EEFECC962E23C20600060523 /* Debug */,
 				EEFECC972E23C20600060523 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EEFECCB22E23E50500060523 /* Build configuration list for PBXNativeTarget "EvaporateTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EEFECCB32E23E50500060523 /* Debug */,
+				EEFECCB42E23E50500060523 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

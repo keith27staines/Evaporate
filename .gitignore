@@ -1,0 +1,91 @@
+//
+//  .gitignore
+//  DiscoveryTree
+//
+//  Created by Keith Staines on 20/07/2025.
+//
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+
+# Xcode
+## Build generated
+build/
+DerivedData/
+
+## Various settings
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata/
+
+## Other
+*.moved-aside
+*.xccheckout
+*.xcscmblueprint
+*.xcscheme
+!default.xcscheme
+*.xcuserstate
+
+## Obj-C/Swift specific
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+## Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+
+# Swift Package Manager
+.build/
+.swiftpm/
+# Package.resolved  # Uncomment the next line if you don't want to commit resolved versions
+# Package.resolved
+
+# App Archives and Exports
+*.xcarchive
+*.app
+*.pkg
+
+# Logs and Temp Files
+*.log
+tmp/
+temp/
+
+# Other
+.idea/
+.vscode/
+*.sublime-*
+node_modules/
+*.rdb
+*.sqlite3
+*.db
+*.pyc
+__pycache__/
+*.pyo
+*.rej
+*~
+*.orig
+*.bak
+*.swp
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.stackdump
+*.cover
+
+# For your specific project structure
+# Do not ignore the Packages/ folder or its contents, as DTCore is part of the repo
+# But ignore build artifacts within packages
+Packages/*/.build/
+Packages/*/.swiftpm/
